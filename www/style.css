@@ -386,3 +386,18 @@ html.scanning #app, html.scanning body::before { visibility: hidden; }
 .dev-note:empty { display: none; }
 /* setup: the main button stays on screen however tall the step is */
 .foot.sticky { position: sticky; bottom: 0; z-index: 5; background: var(--bg); padding: 12px 0 calc(env(safe-area-inset-bottom) + 8px); box-shadow: 0 -12px 12px -12px rgba(0, 0, 0, .18); }
+
+/* Report and hide on a sensor profile (www/moderation.js) */
+.card.profile.note .ph-head { align-items: center; gap: 12px; }
+.card.profile.note small { display: block; margin-top: 2px; font-size: 13px; }
+.card.profile.note p { margin: 0; }
+.ph-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; }
+.ph-foot .link-btn { margin-left: 16px; font-size: 14px; }
+.ph-panel[hidden] { display: none; }
+.ph-panel { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
+.ph-panel form { display: grid; gap: 8px; }
+.ph-panel .small { font-size: 13px; margin: 0; }
+.ph-panel select, .ph-panel textarea { font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); }
+.ph-panel .reasons { border: 0; margin: 0; padding: 0; display: grid; gap: 2px; }
+.ph-panel .radio { display: flex; gap: 10px; align-items: center; padding: 8px 0; font-size: 15px; }
+.ph-panel .radio input { width: 20px; height: 20px; margin: 0; }
