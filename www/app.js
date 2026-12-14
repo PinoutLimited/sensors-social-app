@@ -304,6 +304,7 @@ function appFooter() {
     <nav aria-label="sensors.social">
       <a href="${SITE}" data-site="">Map</a><a href="${SITE}blog/" data-site="blog/">Blog</a>
       <a href="${SUPPORT}">Help and support</a><a href="${SITE}privacy-policy/" data-site="privacy-policy/">Privacy</a>
+      <a href="${CONTENT_RULES}" data-site="content-rules/">Content rules</a>
     </nav>
     <p>Open source, AGPL-3.0 · <a href="${REPO}">Source code on GitHub</a></p>
     <p>Sensor data © sensors.social contributors, <a href="${ODBL}">ODbL 1.0</a> · Secured by Polkadot</p>
@@ -1301,7 +1302,8 @@ async function getProfile(id) {
   return (await r.json()).result;
 }
 /** Profile card under the readings: thumbnails + a few lines, or an invitation to add them.
- * The card is the way into the editor; with no profile server it does not render at all. */
+ * The card is the way into the editor; with no profile server it does not render at all.
+ * Anyone can report what the owner shared, or hide it on this phone (www/moderation.js). */
 async function showProfile(id, tok) {
   let p;
   try { p = await getProfile(id); } catch { return; }
@@ -1309,8 +1311,16 @@ async function showProfile(id, tok) {
   const box = $("#profile");
   if (!box) return;
   const edit = () => nav(`#/s/${encodeURIComponent(id)}/profile`);
+  box.onclick = null;
+  box.removeAttribute("role");
   const images = p?.images?.slice(0, 3) || [];
   const desc = p?.description || "";
+  const owner = p?.owner || "";
+  if (p?.hidden) {
+    box.className = "card profile note";
+    box.innerHTML = `<p class="muted">The owner’s photos and words were removed after a report.</p>`;
+    return;
+  }
   if (!images.length && !desc) {
     box.className = "card profile empty";
     box.innerHTML = `<span class="ph-slot" aria-hidden="true">${ICON.camera}</span>
@@ -1319,12 +1329,29 @@ async function showProfile(id, tok) {
     box.onclick = edit;
     return;
   }
+  const store = loadJSON(HIDDEN_KEY, null);
+  if (isProfileHidden(store, id, owner)) {
+    const byOwner = !hiddenStore(store).sensors.includes(id);
+    box.className = "card profile note";
+    box.innerHTML = `<div class="ph-head"><span class="muted">${byOwner ? "Profiles of this owner are hidden on this phone." : "Profile hidden on this phone."}</span>
+      <button class="link-btn" id="pshow">Show</button></div>`;
+    $("#pshow").onclick = () => {
+      let s = setProfileHidden(loadJSON(HIDDEN_KEY, null), "sensor", id, false);
+      if (byOwner) s = setProfileHidden(s, "owner", owner, false);
+      saveJSON(HIDDEN_KEY, s);
+      showProfile(id, tok);
+    };
+    return;
+  }
   box.className = "card profile";
   const title = images.length ? "Photos from the owner" : "From the owner";
   box.innerHTML = `<div class="ph-head"><b>${title}</b><button class="link-btn" id="pedit">Edit</button></div>
     ${images.length ? `<div class="ph-stage" id="pstage" hidden>${images.map((c, i) => `<button class="ph-slide" data-i="${i}" aria-label="Close photo"><img src="${profileImg(c)}" alt="Photo ${i + 1} of ${images.length} from the owner" loading="lazy"></button>`).join("")}</div>
     <div class="ph-row">${images.map((c, i) => `<button class="ph-thumb" data-i="${i}" aria-pressed="false" aria-label="Open photo ${i + 1}"><img src="${profileImg(c)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
-    ${desc ? `<p class="ph-desc">${esc(desc)}</p>` : ""}`;
+    ${desc ? `<p class="ph-desc">${esc(desc)}</p>` : ""}
+    <div class="ph-foot"><small class="muted">Shared by the owner.</small>
+      <span><button class="link-btn" id="preport">Report</button><button class="link-btn" id="phide">Hide</button></span></div>
+    <div class="ph-panel" id="ppanel" hidden></div>`;
   $("#pedit").onclick = edit;
   const stage = box.querySelector("#pstage");
   const thumbs = [...box.querySelectorAll(".ph-thumb")];
@@ -1341,6 +1368,68 @@ async function showProfile(id, tok) {
   stage?.addEventListener("scroll", () => { if (!stage.hidden) mark(Math.round(stage.scrollLeft / stage.clientWidth)); }, { passive: true });
   const d = box.querySelector(".ph-desc");
   if (d) d.onclick = () => d.classList.toggle("open");
+
+  const panel = $("#ppanel");
+  const hideHere = (kind) => {
+    saveJSON(HIDDEN_KEY, setProfileHidden(loadJSON(HIDDEN_KEY, null), kind, kind === "owner" ? owner : id, true));
+  };
+  $("#phide").onclick = () => {
+    panel.hidden = false;
+    panel.innerHTML = `<b>Hide on this phone</b>
+      <button class="btn outline sm" id="ph-one">Hide this profile</button>
+      ${owner ? `<button class="btn outline sm" id="ph-owner">Hide everything from this owner</button>` : ""}
+      <button class="link-btn" id="ph-cancel">Cancel</button>`;
+    $("#ph-one").onclick = () => { hideHere("sensor"); showProfile(id, tok); };
+    if (owner) $("#ph-owner").onclick = () => { hideHere("owner"); showProfile(id, tok); };
+    $("#ph-cancel").onclick = () => { panel.hidden = true; };
+  };
+  $("#preport").onclick = () => {
+    const open = thumbs.findIndex((t) => t.getAttribute("aria-pressed") === "true");
+    panel.hidden = false;
+    panel.innerHTML = `<form id="prf" autocomplete="off">
+      <b>Report to sensors.social</b>
+      <p class="muted small">Moderators review reports within 24 hours and remove what breaks the <a href="${CONTENT_RULES}" id="prules">content rules</a>. Contact: ${REPORT_EMAIL}.</p>
+      ${images.length ? `<label class="lbl" for="pwhat">About</label>
+        <select id="pwhat"><option value="">The whole profile</option>${images.map((c, i) => `<option value="${esc(c)}" ${i === open ? "selected" : ""}>Photo ${i + 1}</option>`).join("")}</select>` : ""}
+      <fieldset class="reasons"><legend class="lbl">What is wrong</legend>
+        ${REPORT_REASONS.map(([k, t]) => `<label class="radio"><input type="radio" name="reason" value="${k}"> ${t}</label>`).join("")}</fieldset>
+      <label class="lbl" for="pwhy">Comment, optional</label>
+      <textarea id="pwhy" rows="2" maxlength="500"></textarea>
+      <div class="btn-row"><button class="btn sm" type="submit" id="psend">Send report</button><button class="btn outline sm" type="button" id="pcancel">Cancel</button></div>
+      <p class="msg" id="pmsg" role="status"></p></form>`;
+    $("#prules").onclick = (e) => { e.preventDefault(); openSite(CONTENT_RULES); };
+    $("#pcancel").onclick = () => { panel.hidden = true; };
+    const say = (t, kind = "") => { const m = $("#pmsg"); m.textContent = t; m.className = "msg" + (kind ? " " + kind : ""); };
+    $("#prf").onsubmit = async (e) => {
+      e.preventDefault();
+      let body;
+      try { body = reportBody(panel.querySelector("input[name=reason]:checked")?.value, $("#pwhat")?.value, $("#pwhy").value); }
+      catch (err) { return say(err.message, "err"); }
+      $("#psend").disabled = true;
+      say("Sending…");
+      try {
+        const r = await fetch(`${PROFILE_API}v2/profile/${encodeURIComponent(id)}/report`, {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+        });
+        if (r.status === 429) throw new Error("Too many reports from this network. Try again in an hour.");
+        if (r.status === 404) throw new Error("This profile has changed or is already removed.");
+        if (!r.ok) throw new Error(`The server answered ${r.status}.`);
+      } catch (err) {
+        $("#psend").disabled = false;
+        say(`${err.message === "Failed to fetch" ? "No connection." : err.message} `, "err");
+        const a = document.createElement("a");
+        a.href = reportMailto(id, body);
+        a.textContent = `Send it by email to ${REPORT_EMAIL}`;
+        $("#pmsg").appendChild(a);
+        return;
+      }
+      hideHere("sensor");
+      box.className = "card profile note";
+      box.innerHTML = `<div class="ph-head"><span><b>Thanks for the report.</b><small class="muted">Moderators review it within 24 hours. The profile is hidden on this phone.</small></span>
+        <button class="link-btn" id="pshow">Show</button></div>`;
+      $("#pshow").onclick = () => { saveJSON(HIDDEN_KEY, setProfileHidden(loadJSON(HIDDEN_KEY, null), "sensor", id, false)); showProfile(id, tok); };
+    };
+  };
 }
 
 let p2pLoading = null;
@@ -1373,10 +1462,16 @@ async function renderProfileEdit(id, tok) {
       <label class="lbl" for="pseed">Account backup</label>
       <textarea id="pseed" rows="3" spellcheck="false" autocapitalize="off" placeholder="the 12 backup words of the account this sensor is registered to"></textarea>
       <p class="muted small">Confirms you own the sensor. Used once on this phone, never saved and never sent anywhere.</p>
-      <button class="btn" type="submit" id="pgo">Publish</button>
+      <label class="radio agree"><input type="checkbox" id="pagree"> <span>I agree to the <a href="${CONTENT_RULES}" id="prules">content rules</a>: only the sensor and its surroundings, nothing offensive, no ads, no one’s personal information. Profiles that break them are removed.</span></label>
+      <button class="btn" type="submit" id="pgo" disabled>Publish</button>
       <p class="msg" id="msg"></p>
     </form>`;
   $("#back").onclick = () => back(`#/s/${encodeURIComponent(id)}`);
+  $("#prules").onclick = (e) => { e.preventDefault(); openSite(CONTENT_RULES); };
+  const agree = $("#pagree");
+  agree.checked = loadJSON(RULES_KEY, false) === true;
+  $("#pgo").disabled = !agree.checked;
+  agree.onchange = () => { saveJSON(RULES_KEY, agree.checked); $("#pgo").disabled = !agree.checked; };
 
   const keep = []; // CIDs of photos already in the profile
   const fresh = []; // { blob, url } prepared on this phone
@@ -1413,6 +1508,7 @@ async function renderProfileEdit(id, tok) {
   $("#pf").onsubmit = async (e) => {
     e.preventDefault();
     const btn = $("#pgo");
+    if (!agree.checked) return setMsg("Agree to the content rules to publish.", "err");
     btn.disabled = true;
     try {
       const P = await loadP2P();
