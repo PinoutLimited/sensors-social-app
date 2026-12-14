@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { REPORT_REASONS, hiddenStore, isProfileHidden, setProfileHidden, reportBody } = require("../www/moderation.js");
+const { REPORT_REASONS, REPORT_EMAIL, hiddenStore, isProfileHidden, setProfileHidden, reportBody, reportMailto } = require("../www/moderation.js");
 
 const SENSOR = "4CaBSJ3yehGfdZLjvjuh5a9yCEwQp1Vsun23MVNRMpUMG8FG";
 const OWNER = "4DNwgnBok7JMstwVXxL5oTJH5wTHoUXKtbTMYL5a3pCwsCCq";
@@ -31,4 +31,11 @@ test("report body: known reason, photo or whole profile, comment trimmed to 500"
   assert.deepEqual(reportBody("personal", "bafyB", " my house number "), { reason: "personal", image: "bafyB", details: "my house number" });
   assert.equal(reportBody("other", null, "é".repeat(600)).details.length, 500);
   assert.throws(() => reportBody("boring", null, ""), /Choose what is wrong/);
+});
+
+test("when the server is out of reach the same report goes by email", () => {
+  const url = new URL(reportMailto(SENSOR, reportBody("personal", "bafyB", "house number")));
+  assert.equal(url.protocol + url.pathname, `mailto:${REPORT_EMAIL}`);
+  assert.equal(url.searchParams.get("subject"), `Sensor profile report: ${SENSOR}`);
+  assert.equal(url.searchParams.get("body"), `Sensor: ${SENSOR}\nReason: Someone’s personal information\nPhoto: bafyB\nComment: house number`);
 });

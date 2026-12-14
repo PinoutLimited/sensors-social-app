@@ -14,6 +14,8 @@ const REPORT_REASONS = [
 ];
 const HIDDEN_KEY = "ss.hiddenProfiles.v1";
 const CONTENT_RULES = "https://sensors.social/content-rules/";
+/** Where reports go when the server cannot be reached (the Cyberpunks.shop support address). */
+const REPORT_EMAIL = "r2d2@cyberpunks.shop";
 /** The owner agreed to the content rules once on this phone. */
 const RULES_KEY = "ss.contentRulesAgreed.v1";
 
@@ -44,4 +46,11 @@ function reportBody(reason, image, details) {
   return { reason, image: image || null, ...(d ? { details: d } : {}) };
 }
 
-if (typeof module !== "undefined") module.exports = { REPORT_REASONS, hiddenStore, isProfileHidden, setProfileHidden, reportBody };
+/** mailto: link carrying the same report, for when sending it to the server failed. */
+function reportMailto(sensor, body) {
+  const label = REPORT_REASONS.find(([k]) => k === body.reason)?.[1] || body.reason;
+  const text = [`Sensor: ${sensor}`, `Reason: ${label}`, body.image ? `Photo: ${body.image}` : "About: the whole profile", body.details ? `Comment: ${body.details}` : ""].filter(Boolean).join("\n");
+  return `mailto:${REPORT_EMAIL}?subject=${encodeURIComponent(`Sensor profile report: ${sensor}`)}&body=${encodeURIComponent(text)}`;
+}
+
+if (typeof module !== "undefined") module.exports = { REPORT_REASONS, REPORT_EMAIL, hiddenStore, isProfileHidden, setProfileHidden, reportBody, reportMailto };

@@ -1388,7 +1388,7 @@ async function showProfile(id, tok) {
     panel.hidden = false;
     panel.innerHTML = `<form id="prf" autocomplete="off">
       <b>Report to sensors.social</b>
-      <p class="muted small">Moderators review reports within 24 hours and remove what breaks the <a href="${CONTENT_RULES}" id="prules">content rules</a>.</p>
+      <p class="muted small">Moderators review reports within 24 hours and remove what breaks the <a href="${CONTENT_RULES}" id="prules">content rules</a>. Contact: ${REPORT_EMAIL}.</p>
       ${images.length ? `<label class="lbl" for="pwhat">About</label>
         <select id="pwhat"><option value="">The whole profile</option>${images.map((c, i) => `<option value="${esc(c)}" ${i === open ? "selected" : ""}>Photo ${i + 1}</option>`).join("")}</select>` : ""}
       <fieldset class="reasons"><legend class="lbl">What is wrong</legend>
@@ -1416,7 +1416,11 @@ async function showProfile(id, tok) {
         if (!r.ok) throw new Error(`The server answered ${r.status}.`);
       } catch (err) {
         $("#psend").disabled = false;
-        say(`${err.message === "Failed to fetch" ? "No connection." : err.message} You can also report it on the support page.`, "err");
+        say(`${err.message === "Failed to fetch" ? "No connection." : err.message} `, "err");
+        const a = document.createElement("a");
+        a.href = reportMailto(id, body);
+        a.textContent = `Send it by email to ${REPORT_EMAIL}`;
+        $("#pmsg").appendChild(a);
         return;
       }
       hideHere("sensor");
