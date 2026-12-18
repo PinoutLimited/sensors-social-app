@@ -37,11 +37,10 @@ const LABELS_KEY = "ss.labels.v1";
 const SUPPORT = "https://cyberpunks.shop/en/support";
 /* Where the app sends people who have no Altruist yet. utm_campaign names the screen, so the shop
  * can count which place in the app sells. */
-const SHOP = "https://cyberpunks.shop/altruist-dual";
+const SHOP = "https://cyberpunks.shop/en/air-quality-monitors";
 const shopUrl = (place) => {
   const u = new URL(SHOP);
   u.searchParams.set("utm_source", "sensors_social_app");
-  u.searchParams.set("utm_medium", "app");
   u.searchParams.set("utm_campaign", place);
   return u.href;
 };
@@ -316,7 +315,7 @@ function appFooter() {
       <a href="${SUPPORT}">Help and support</a><a href="${SITE}privacy-policy/" data-site="privacy-policy/">Privacy</a>
       <a href="${CONTENT_RULES}" data-site="content-rules/">Content rules</a>
     </nav>
-    <p class="shop-foot">Get Altruist air sensors at <a href="${shopUrl("footer")}" class="shop-link" data-shop="footer">cyberpunks.shop</a></p>
+    <p class="shop-foot">Get Altruist air sensors at <a href="${shopUrl("app_footer")}" class="shop-link" data-shop="app_footer">cyberpunks.shop</a></p>
     <p>Open source, AGPL-3.0 · <a href="${REPO}">Source code on GitHub</a></p>
     <p>Sensor data © sensors.social contributors, <a href="${ODBL}">ODbL 1.0</a> · Secured by Polkadot</p>
     <p><a id="ver" href="${REPO}/releases">sensors.social for ${OS}</a> · Pinout Limited</p>
@@ -381,7 +380,7 @@ function renderHome(tok) {
     <h1>Saved sensors</h1>
     <div id="list" style="margin-top:20px">${items.length ? "" : `<div class="card empty"><b class="empty-title">No sensors yet</b>
       Put an Altruist at your window and see your own street on the map.
-      <a class="btn shop shop-link" data-shop="home_empty" href="${shopUrl("home_empty")}">Get Altruist</a></div>`}</div>
+      <a class="btn shop shop-link" data-shop="app_empty" href="${shopUrl("app_empty")}">Get Altruist</a></div>`}</div>
     <div id="lan"></div>
     <div class="grow"></div>
     <div class="foot">
@@ -724,7 +723,7 @@ function renderAdd() {
       <button class="card option" id="scan"><span class="ic">${ICON.qr}</span><span class="tx"><b>Scan a QR code</b><small>From a sensor page on sensors.social</small></span></button>
       <button class="card option" id="browse"><span class="ic">${ICON.list}</span><span class="tx"><b>Choose from the map</b><small>Every sensor online now, by country and city</small></span>${ICON.chev}</button>
       <div class="card empty shop-card">Don't have a sensor yet?
-        <a class="btn shop outline shop-link" data-shop="add_screen" href="${shopUrl("add_screen")}"><span class="sq" aria-hidden="true"></span>Get Altruist</a></div>
+        <a class="btn shop outline shop-link" data-shop="app_add_sensor" href="${shopUrl("app_add_sensor")}"><span class="sq" aria-hidden="true"></span>Get Altruist</a></div>
       <form class="card" id="f" autocomplete="off">
         <label for="q" style="display:block;font-size:17px;font-weight:600">Name or address</label>
         <p class="muted" style="margin:2px 0 10px;font-size:13px">Sensor or owner as on the map, e.g. Auburn Horseradish — or paste an address</p>
