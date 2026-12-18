@@ -87,5 +87,16 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>social.sensors.app.add</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>sensorssocial</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

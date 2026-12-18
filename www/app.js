@@ -25,9 +25,18 @@ const CHAIN_RPC = "wss://polkadot.rpc.robonomics.network/";
  * sensors. Loaded in the app's own WebView it replaced the app, with no visible way back. */
 const openSite = (url) => {
   const B = window.Capacitor?.Plugins?.Browser;
-  if (B) B.open({ url, toolbarColor: "#004EC4" });
+  if (B) B.open({ url: fromApp(url), toolbarColor: "#004EC4" });
   else location.href = url;
 };
+/* The map in the Custom Tab cannot hand a sensor back to the app by itself. Opened with app=1, its
+ * sensor card shows "Add to app": a sensorssocial://add?sensor=<id> link, caught in appUrlOpen below. */
+const APP_SCHEME = "sensorssocial:";
+function fromApp(url) {
+  if (!url.startsWith(SITE)) return url;
+  const u = new URL(url);
+  u.searchParams.set("app", "1");
+  return u.href;
+}
 const SAVED_KEY = "ss.saved.v1";
 const ALERTS_KEY = "ss.alerts.v1";
 const SETUP_KEY = "ss.setup.v1";
@@ -369,9 +378,10 @@ function renderHome(tok) {
       <p>New Altruist, an address, or a QR code</p>
     </div>
     ${appFooter()}`;
-  $("#map").onclick = () => openSite(SITE);
+  $("#map").onclick = () => { mapHint = true; openSite(SITE); };
   $("#add").onclick = () => nav("#/add");
   wireFooter();
+  if (mapHint === "show") showMapHint();
 
   const list = $("#list");
   markers().catch(() => []).then(() => {
@@ -1740,6 +1750,40 @@ async function testNotification() {
     setMsg("Notification test failed: " + (e?.message || e), "err");
   }
 }
+
+/* ---------- a sensor handed back from the map ---------- */
+/** true while the map is open from the home screen; "show" once it closed without a sensor added. */
+let mapHint = false;
+function showMapHint() {
+  const list = $("#list");
+  if (!list || $("#maphint")) return;
+  const card = document.createElement("div");
+  card.id = "maphint";
+  card.className = "card empty";
+  card.innerHTML = `Found a sensor on the map? Tap <b>Add to app</b> on its card, or add it by its name.
+    <button class="btn outline sm" id="maphint-add" style="margin-top:10px">${ICON.plus}Add a sensor</button>`;
+  list.prepend(card);
+  $("#maphint-add").onclick = () => { mapHint = false; nav("#/add"); };
+}
+/** sensorssocial://add?sensor=<id> from the map's "Add to app": close the map, save the sensor, open it. */
+async function openAppUrl(url) {
+  let u;
+  try { u = new URL(url); } catch { return; }
+  if (u.protocol !== APP_SCHEME || u.hostname !== "add") return;
+  const id = (u.searchParams.get("sensor") || "").trim();
+  if (!isSensorId(id)) return;
+  mapHint = false;
+  try { await window.Capacitor?.Plugins?.Browser?.close(); } catch {}
+  addItem(id, "sensor");
+}
+const AppPlugin = window.Capacitor?.Plugins?.App;
+AppPlugin?.addListener?.("appUrlOpen", ({ url }) => openAppUrl(url));
+AppPlugin?.getLaunchUrl?.().then((r) => r?.url && openAppUrl(r.url)).catch(() => {});
+window.Capacitor?.Plugins?.Browser?.addListener?.("browserFinished", () => {
+  if (mapHint !== true) return;
+  mapHint = "show";
+  if (route().view === "home") showMapHint();
+});
 
 /* ---------- start ---------- */
 // Coming back to the app: drop data older than a minute and redraw the current screen.
