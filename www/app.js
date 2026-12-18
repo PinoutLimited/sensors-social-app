@@ -35,6 +35,15 @@ const SETUP_KEY = "ss.setup.v1";
 const SS58_IN_TEXT = /(?:^|[^1-9A-HJ-NP-Za-km-z])([1-9A-HJ-NP-Za-km-z]{46,48})(?![1-9A-HJ-NP-Za-km-z])/;
 const LABELS_KEY = "ss.labels.v1";
 const SUPPORT = "https://cyberpunks.shop/en/support";
+/* Where the app sends people who have no Altruist yet. utm_campaign names the screen, so the shop
+ * can count which place in the app sells. */
+const SHOP = "https://cyberpunks.shop/en/air-quality-monitors";
+const shopUrl = (place) => {
+  const u = new URL(SHOP);
+  u.searchParams.set("utm_source", "sensors_social_app");
+  u.searchParams.set("utm_campaign", place);
+  return u.href;
+};
 const OFFLINE_AFTER = 2 * 3600; // offline alert, as in AlertsWorker
 const STALE_AFTER = 3600; // readings come every ~5 min: an hour of silence is a gap, not freshness
 
@@ -306,13 +315,21 @@ function appFooter() {
       <a href="${SUPPORT}">Help and support</a><a href="${SITE}privacy-policy/" data-site="privacy-policy/">Privacy</a>
       <a href="${CONTENT_RULES}" data-site="content-rules/">Content rules</a>
     </nav>
+    <p class="shop-foot">Get Altruist air sensors at <a href="${shopUrl("app_footer")}" class="shop-link" data-shop="app_footer">cyberpunks.shop</a></p>
     <p>Open source, AGPL-3.0 · <a href="${REPO}">Source code on GitHub</a></p>
     <p>Sensor data © sensors.social contributors, <a href="${ODBL}">ODbL 1.0</a> · Secured by Polkadot</p>
     <p><a id="ver" href="${REPO}/releases">sensors.social for ${OS}</a> · Pinout Limited</p>
   </footer>`;
 }
 /** sensors.social links open in the Custom Tab like the map; the version comes from the installed app. */
+/** Shop links open in the Custom Tab, like the map, with the screen in utm_campaign. */
+function wireShop() {
+  document.querySelectorAll("a.shop-link").forEach((a) => {
+    a.onclick = (e) => { e.preventDefault(); openSite(shopUrl(a.dataset.shop)); };
+  });
+}
 function wireFooter() {
+  wireShop();
   document.querySelectorAll(".app-foot a[data-site]").forEach((a) => {
     a.onclick = (e) => { e.preventDefault(); openSite(SITE + a.dataset.site); };
   });
@@ -361,7 +378,9 @@ function renderHome(tok) {
       <button class="icon-btn" id="map" aria-label="Open the map">${ICON.map}</button>
     </div>
     <h1>Saved sensors</h1>
-    <div id="list" style="margin-top:20px">${items.length ? "" : `<div class="card empty">No sensors yet. Set up a new Altruist or save one that is already on the map.</div>`}</div>
+    <div id="list" style="margin-top:20px">${items.length ? "" : `<div class="card empty"><b class="empty-title">No sensors yet</b>
+      Put an Altruist at your window and see your own street on the map.
+      <a class="btn shop shop-link" data-shop="app_empty" href="${shopUrl("app_empty")}">Get Altruist</a></div>`}</div>
     <div id="lan"></div>
     <div class="grow"></div>
     <div class="foot">
@@ -703,6 +722,8 @@ function renderAdd() {
       <button class="card option primary" id="new"><span class="ic">${ICON.device}</span><span class="tx"><b>Set up a new Altruist</b><small>Wi-Fi and a place on the map · about 5 min</small></span>${ICON.chev}</button>
       <button class="card option" id="scan"><span class="ic">${ICON.qr}</span><span class="tx"><b>Scan a QR code</b><small>From a sensor page on sensors.social</small></span></button>
       <button class="card option" id="browse"><span class="ic">${ICON.list}</span><span class="tx"><b>Choose from the map</b><small>Every sensor online now, by country and city</small></span>${ICON.chev}</button>
+      <div class="card empty shop-card">Don't have a sensor yet?
+        <a class="btn shop outline shop-link" data-shop="app_add_sensor" href="${shopUrl("app_add_sensor")}"><span class="sq" aria-hidden="true"></span>Get Altruist</a></div>
       <form class="card" id="f" autocomplete="off">
         <label for="q" style="display:block;font-size:17px;font-weight:600">Name or address</label>
         <p class="muted" style="margin:2px 0 10px;font-size:13px">Sensor or owner as on the map, e.g. Auburn Horseradish — or paste an address</p>
@@ -721,6 +742,7 @@ function renderAdd() {
   $("#new").onclick = () => { saveJSON(SETUP_KEY, {}); nav("#/setup/1"); };
   $("#scan").onclick = scanQR;
   $("#browse").onclick = () => nav("#/add/list");
+  wireShop();
   $("#f").onsubmit = (e) => { e.preventDefault(); addFromText($("#q").value); };
   $("#q").oninput = () => suggest($("#q").value);
   markers().catch(() => {}); // warm up: the first suggestion should not wait for the network
