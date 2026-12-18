@@ -98,7 +98,6 @@ const ICON = {
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   device: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M9 17h6"/></svg>',
   list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>',
-  bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
   qr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7V4a1 1 0 0 1 1-1h3M17 3h3a1 1 0 0 1 1 1v3M21 17v3a1 1 0 0 1-1 1h-3M7 21H4a1 1 0 0 1-1-1v-3M7 12h10"/></svg>',
   chev: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>',
   tick: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
@@ -314,9 +313,10 @@ function appFooter() {
     <a id="upd" class="card update" hidden></a>
     <nav aria-label="sensors.social">
       <a href="${SITE}" data-site="">Map</a><a href="${SITE}blog/" data-site="blog/">Blog</a>
-      <a href="${shopUrl("footer")}" class="shop-link" data-shop="footer">Shop</a><a href="${SUPPORT}">Help and support</a><a href="${SITE}privacy-policy/" data-site="privacy-policy/">Privacy</a>
+      <a href="${SUPPORT}">Help and support</a><a href="${SITE}privacy-policy/" data-site="privacy-policy/">Privacy</a>
       <a href="${CONTENT_RULES}" data-site="content-rules/">Content rules</a>
     </nav>
+    <p class="shop-foot">Get Altruist air sensors at <a href="${shopUrl("footer")}" class="shop-link" data-shop="footer">cyberpunks.shop</a></p>
     <p>Open source, AGPL-3.0 · <a href="${REPO}">Source code on GitHub</a></p>
     <p>Sensor data © sensors.social contributors, <a href="${ODBL}">ODbL 1.0</a> · Secured by Polkadot</p>
     <p><a id="ver" href="${REPO}/releases">sensors.social for ${OS}</a> · Pinout Limited</p>
@@ -379,8 +379,9 @@ function renderHome(tok) {
       <button class="icon-btn" id="map" aria-label="Open the map">${ICON.map}</button>
     </div>
     <h1>Saved sensors</h1>
-    <div id="list" style="margin-top:20px">${items.length ? "" : `<div class="card empty">No sensors yet. Set up a new Altruist or save one that is already on the map.
-      <a class="btn outline sm shop-link" data-shop="home_empty" href="${shopUrl("home_empty")}" style="margin-top:10px">${ICON.bag}Get an Altruist</a></div>`}</div>
+    <div id="list" style="margin-top:20px">${items.length ? "" : `<div class="card empty"><b class="empty-title">No sensors yet</b>
+      Put an Altruist at your window and see your own street on the map.
+      <a class="btn shop shop-link" data-shop="home_empty" href="${shopUrl("home_empty")}">Get Altruist</a></div>`}</div>
     <div id="lan"></div>
     <div class="grow"></div>
     <div class="foot">
@@ -722,7 +723,8 @@ function renderAdd() {
       <button class="card option primary" id="new"><span class="ic">${ICON.device}</span><span class="tx"><b>Set up a new Altruist</b><small>Wi-Fi and a place on the map · about 5 min</small></span>${ICON.chev}</button>
       <button class="card option" id="scan"><span class="ic">${ICON.qr}</span><span class="tx"><b>Scan a QR code</b><small>From a sensor page on sensors.social</small></span></button>
       <button class="card option" id="browse"><span class="ic">${ICON.list}</span><span class="tx"><b>Choose from the map</b><small>Every sensor online now, by country and city</small></span>${ICON.chev}</button>
-      <a class="card option shop-link" data-shop="add_screen" href="${shopUrl("add_screen")}"><span class="ic">${ICON.bag}</span><span class="tx"><b>Buy an Altruist</b><small>Outdoor and indoor air sensors at cyberpunks.shop</small></span>${ICON.chev}</a>
+      <div class="card empty shop-card">Don't have a sensor yet?
+        <a class="btn shop shop-link" data-shop="add_screen" href="${shopUrl("add_screen")}">Get Altruist</a></div>
       <form class="card" id="f" autocomplete="off">
         <label for="q" style="display:block;font-size:17px;font-weight:600">Name or address</label>
         <p class="muted" style="margin:2px 0 10px;font-size:13px">Sensor or owner as on the map, e.g. Auburn Horseradish — or paste an address</p>
