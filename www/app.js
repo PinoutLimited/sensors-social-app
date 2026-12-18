@@ -724,7 +724,7 @@ function renderAdd() {
       <button class="card option" id="scan"><span class="ic">${ICON.qr}</span><span class="tx"><b>Scan a QR code</b><small>From a sensor page on sensors.social</small></span></button>
       <button class="card option" id="browse"><span class="ic">${ICON.list}</span><span class="tx"><b>Choose from the map</b><small>Every sensor online now, by country and city</small></span>${ICON.chev}</button>
       <div class="card empty shop-card">Don't have a sensor yet?
-        <a class="btn shop shop-link" data-shop="add_screen" href="${shopUrl("add_screen")}">Get Altruist</a></div>
+        <a class="btn shop outline shop-link" data-shop="add_screen" href="${shopUrl("add_screen")}"><span class="sq" aria-hidden="true"></span>Get Altruist</a></div>
       <form class="card" id="f" autocomplete="off">
         <label for="q" style="display:block;font-size:17px;font-weight:600">Name or address</label>
         <p class="muted" style="margin:2px 0 10px;font-size:13px">Sensor or owner as on the map, e.g. Auburn Horseradish — or paste an address</p>
