@@ -14,7 +14,6 @@
   --poor: #C62828; --poor-bg: rgba(198,40,40,.10);
   --sel-bg: #1C1C1C; --sel-text: #F4F4F2;
   --mark: url("img/ss-mark-black.svg"); --word: url("img/ss-word-black.svg");
-  --pattern: url("img/ss-pattern-light.svg");
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -26,14 +25,12 @@
     --poor: #FF7A66; --poor-bg: rgba(255,122,102,.12);
     --sel-bg: #F4F4F2; --sel-text: #1C1C1C;
     --mark: url("img/ss-mark-white.svg"); --word: url("img/ss-word-white.svg");
-    --pattern: url("img/ss-pattern-dark.svg");
   }
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; color: var(--text); }
-/* Background: the mark's nodes and connectors as a quiet pattern; cards stay plain. */
-html { background: var(--bg) var(--pattern) 0 0 / 128px 80px repeat; overflow-x: clip; }
+html { background: var(--bg); overflow-x: clip; }
 /* Since targetSdk 35 the app draws under a transparent status bar; without this strip the
    page scrolls under the clock and icons. Height comes from the inset Capacitor passes in. */
 body::before {
