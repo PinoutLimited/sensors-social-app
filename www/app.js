@@ -423,17 +423,23 @@ function deviceCard(id, tok) {
   b.dataset.id = id;
   const onWifi = () => (localOf(id) ? ` · <span class="on-wifi">On Wi-Fi</span>` : "");
   const head = () => `<div class="dev-head">${typeIcon(id)}<div class="dh-t"><b>${esc(deviceTitle(id))}</b><small>${esc(deviceSub(id))}${onWifi()}</small></div>`;
-  b.innerHTML = `${head()}${chipHTML(null, "…")}</div>
-    <div class="dev-main"><div class="v"><span class="num">—</span><span></span></div><small class="when">Loading…</small></div>`;
+  // Freshness line sits under the status badge, so wide PM values never squeeze it.
+  let when = { text: "Loading…", cls: "" };
+  const right = (chip) => `<div class="dh-r">${chip}<small class="when${when.cls}">${esc(when.text)}</small></div>`;
+  b.innerHTML = `${head()}${right(chipHTML(null, "…"))}</div>
+    <div class="dev-main"><div class="v"><span class="num">—</span><span></span></div></div>`;
   b.onclick = () => nav("#/s/" + encodeURIComponent(id));
-  const setHead = (chip) => { b.querySelector(".dev-head").outerHTML = `${head()}${chip}</div>`; };
+  const setHead = (chip) => { b.querySelector(".dev-head").outerHTML = `${head()}${right(chip)}</div>`; };
+  const setWhen = (text, cls) => {
+    when = { text, cls };
+    const w = b.querySelector(".when");
+    w.textContent = text;
+    w.className = "when" + cls;
+  };
   /** Values of one reading on the card; live = read from the device on this Wi-Fi just now. */
   const fill = (rec, live) => {
-    const f = live ? { stale: false, text: "live from the device on Wi-Fi" } : freshness(rec.timestamp);
-    const when = b.querySelector(".when");
-    when.textContent = f.text;
-    when.classList.toggle("stale", f.stale);
-    when.classList.toggle("live", !!live);
+    const f = live ? { stale: false, text: "live from the device on Wi‑Fi" } : freshness(rec.timestamp);
+    setWhen(f.text, (f.stale ? " stale" : "") + (live ? " live" : ""));
     b.classList.toggle("is-stale", f.stale);
     b.querySelector(".v2")?.replaceWith(Object.assign(document.createElement("div"), { className: "v" }));
     b.querySelector(".mini")?.remove();
@@ -466,12 +472,10 @@ function deviceCard(id, tok) {
     if (rec && !freshness(rec.timestamp).stale) return;
     if (await tryLive() || rec || tok !== renderToken) return;
     setHead(chipHTML(null));
-    const when = b.querySelector(".when");
-    when.textContent = "no data for 24 h";
-    when.classList.add("stale");
+    setWhen("no data for 24 h", " stale");
   }).catch(async () => {
     if (tok !== renderToken || await tryLive() || tok !== renderToken) return;
-    b.querySelector(".dev-main small").textContent = "Could not load";
+    setWhen("Could not load", "");
   });
   return b;
 }
