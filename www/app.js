@@ -48,7 +48,7 @@ const PARAMS = {
   noisemax: { label: "Noise peak", unit: "dB", dec: 0 },
   temperature: { label: "Temperature", unit: "°C", dec: 1 },
   humidity: { label: "Humidity", unit: "%", dec: 0 },
-  pressure: { label: "Pressure", unit: "hPa", dec: 0, conv: (v) => v * 1.33322, inv: (v) => v / 1.33322,
+  pressure: { label: "Pressure", unit: "mmHg", dec: 0,
     note: "Air pressure at the sensor's altitude, not reduced to sea level." },
   dose_rate_nsv_h: { label: "Dose rate", long: "Radiation dose rate", unit: "nSv/h", dec: 0,
     note: "EURDEP display ranges. Colour shows the measured dose rate, not a safety classification." },
