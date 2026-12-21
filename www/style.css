@@ -88,7 +88,9 @@ h1 { margin: 0; font-weight: 600; font-size: 30px; letter-spacing: -0.01em; line
 .dev-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
 .dev-main .v { display: flex; align-items: baseline; gap: 8px; }
 .dev-main .v .num { font-size: 40px; }
-.dev-main .v span:last-child, .dev-main small { color: var(--muted); font-size: 13px; }
+.dev-main .v span:last-child { color: var(--muted); font-size: 13px; }
+.dev-head .dh-r { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; max-width: 50%; }
+.dev-head .when { color: var(--muted); font-size: 13px; text-align: right; }
 .mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
 .mini small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
 .mini .num { font-weight: 500; font-size: 15px; }
@@ -259,7 +261,7 @@ ol.nums li > span { width: 28px; height: 28px; flex-shrink: 0; border-radius: 14
 .hero-col > * { width: 100%; }
 .hero-col .hc-top { display: flex; justify-content: space-between; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 500; }
 .hero-col .hc-top b { font-size: 12px; font-weight: 600; }
-.hero-col .v { display: flex; align-items: baseline; gap: 8px; }
+.hero-col .v { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; min-width: 0; }
 .hero-col .v .num { font-size: 60px; }
 .hero-cols.two .hero-col .v .num { font-size: 40px; }
 .hero-col .v span:last-child { color: var(--muted); font-size: 13px; }
@@ -382,7 +384,7 @@ html.scanning #app, html.scanning body::before { visibility: hidden; }
 .muted.small { font-size: 13px; margin: 0; }
 
 /* devices on this Wi-Fi */
-.on-wifi { color: var(--blue); font-weight: 600; }
+.on-wifi { color: var(--blue); font-weight: 600; white-space: nowrap; }
 .lan-row { display: flex; gap: 12px; align-items: center; padding: 14px 16px; margin-bottom: 10px; }
 .lan-row .tx { flex: 1; min-width: 0; }
 .lan-row b { display: block; font-weight: 600; }
