@@ -1216,6 +1216,7 @@ async function startLive(id, tok) {
     else host = (await scanLocal(!!remembered)).find((d) => d.id === id)?.host || null;
   }
   if (!host || tok !== renderToken) return;
+  showDevicePage(host);
   let board = null, misses = 0;
   const tick = async () => {
     if (tok !== renderToken) return;
@@ -1236,6 +1237,18 @@ async function startLive(id, tok) {
     setTimeout(tick, LIVE_EVERY * 1000);
   };
   tick();
+}
+
+/** A button to the device's own web page, once this session has seen the device answer as this sensor. */
+function showDevicePage(host) {
+  const url = devicePageUrl(host), row = $(".btn-row");
+  if (!url || !row || $("#devpage")) return;
+  const b = document.createElement("button");
+  b.className = "btn outline sm";
+  b.id = "devpage";
+  b.textContent = "Device page";
+  b.onclick = () => openSite(url);
+  row.prepend(b);
 }
 
 /** Hero and tiles for one reading: the map's latest from RoSeMAN, or a live one from the device. */
