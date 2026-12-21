@@ -24,6 +24,12 @@ function localHostOf(text) {
   return isLocalHost(s) ? s.toLowerCase().replace(/\.$/, "") : "";
 }
 
+/** The device's own web page, or "" when the host is not on the local network. */
+function devicePageUrl(host) {
+  const h = localHostOf(host);
+  return h ? `http://${h}/` : "";
+}
+
 /* data.json lists values as "<sensor>_<type>" (webserver/pages/dataJSON.cpp): SCD4x_co2, SDS_P1,
  * BME280_pressure, PCBA_noiseAvg… The map keys below are the ones RoSeMAN rows carry, so live values
  * go through the same normalizeData, scales and formatting as the map's. Temperature and humidity:
@@ -154,4 +160,4 @@ function fillGaps(mapPts, devPts, gap = 900) {
   return { points: [...mapPts, ...added].sort((a, b) => a[0] - b[0]), added: added.length };
 }
 
-if (typeof module !== "undefined") module.exports = { isLocalHost, localHostOf, liveData, statusAddress, modelFromDevice, historySource, historyDays, parseHistoryCsv, fillGaps };
+if (typeof module !== "undefined") module.exports = { isLocalHost, localHostOf, devicePageUrl, liveData, statusAddress, modelFromDevice, historySource, historyDays, parseHistoryCsv, fillGaps };
