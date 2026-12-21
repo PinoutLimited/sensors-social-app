@@ -183,6 +183,16 @@ svg.chart .knob { fill: var(--surface); stroke: var(--blue); stroke-width: 2; }
 .steps .track span.on { background: var(--blue); }
 .steps small { color: var(--muted); font-size: 13px; min-width: 32px; text-align: right; }
 .option { display: flex; gap: 16px; align-items: center; width: 100%; text-align: left; padding: 20px; margin-bottom: 12px; color: var(--text); }
+a.option { text-decoration: none; }
+/* Buy button, brandbook variant A (Stella): magenta fill, dark Orbitron text */
+.btn.shop { background: #FF34A8; color: #1C1C1C; font-family: "Orbitron", sans-serif; font-weight: 800; border-radius: 12px; margin-top: 14px; }
+/* variant B where a blue main action is on the same screen: dark outline, magenta square */
+.btn.shop.outline { background: var(--surface); border: 2px solid #1C1C1C; }
+.btn.shop .sq { width: 12px; height: 12px; border-radius: 2px; background: #FF34A8; }
+.empty-title { display: block; color: var(--text); font-size: 17px; margin-bottom: 4px; }
+.shop-card { margin-bottom: 12px; }
+.app-foot .shop-foot { color: var(--text); }
+.app-foot .shop-foot a { color: var(--text); text-decoration: underline; text-decoration-color: #FF34A8; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .option.primary { background: var(--blue2); border-color: var(--blue2); color: #fff; }
 .option .ic { width: 52px; height: 52px; flex-shrink: 0; border-radius: 14px; background: var(--surface2); color: var(--blue); display: flex; align-items: center; justify-content: center; }
 .option.primary .ic { background: rgba(255,255,255,.14); color: #fff; }
