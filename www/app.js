@@ -346,8 +346,9 @@ function wireFooter() {
   App?.getInfo?.().then((info) => {
     const v = $("#ver");
     if (!v || !info?.version) return;
+    // The link stays on /releases: a store build can ship without a GitHub release (0.5.0 did),
+    // and releases/tag/v<version> is then a 404.
     v.textContent = `sensors.social for ${OS} ${info.version}`;
-    v.href = `${REPO}/releases/tag/v${info.version}`;
     showUpdate(info.version);
   }).catch(() => {});
 }
