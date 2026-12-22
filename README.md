@@ -112,6 +112,17 @@ internal group gets the build automatically, the Public group after Beta App Rev
 **Version:** bump `versionCode` / `versionName` in `android/app/build.gradle` and
 `CURRENT_PROJECT_VERSION` / `MARKETING_VERSION` in `ios/App/App.xcodeproj/project.pbxproj` together.
 
+**Before store submission:** the GitHub release `vX.Y.Z` for this version exists
+(`gh release view vX.Y.Z`), and every footer link on the release build opens: Map, Blog, Help and
+support, Privacy, Content rules, cyberpunks.shop, Source code on GitHub, ODbL 1.0 and the version
+link. A quick check of the same URLs from a computer:
+
+    for u in https://sensors.social/ https://sensors.social/blog/ https://sensors.social/privacy-policy/ \
+      https://sensors.social/content-rules/ https://cyberpunks.shop/en/support \
+      https://cyberpunks.shop/en/air-quality-monitors https://github.com/PinoutLimited/sensors-social-app \
+      https://github.com/PinoutLimited/sensors-social-app/releases https://opendatacommons.org/licenses/odbl/1-0/
+    do echo "$(curl -sL -o /dev/null -w '%{http_code}' "$u") $u"; done
+
 ## Licences
 
 Code: AGPL-3.0-only (as sensors.social), see `LICENSE`. Fonts Orbitron and Roboto Flex: SIL Open Font
