@@ -22,7 +22,7 @@ import org.json.JSONObject;
 
 /**
  * Periodic air check for the followed sensors (WorkManager, about every 15 minutes).
- * For each sensor: average the last 30 min of readings and notify once when the air turns poor,
+ * For each sensor: dust from the last 3 readings, CO₂ from the last 30 min; notify once when the air turns poor,
  * once when it is good again, and once when the sensor has been silent for 2 hours.
  * Thresholds match the tiles in www/app.js.
  */
@@ -35,6 +35,7 @@ public class AlertsWorker extends Worker {
     private static final String OLD_CHANNEL = "air_alerts";
     private static final String API = "https://roseman.robonomics.network/";
     private static final long OFFLINE_AFTER = 2 * 3600;
+    private static final int LATEST_DUST = 3;
     // Fallback until the app hands over the map's zones (www/zones.js → AlertsPlugin.configure):
     // poor above the last calm zone, good again in the green one. Same numbers as the map on 11.11.2026.
     private static final String DEFAULT_RULES = "["
@@ -102,8 +103,11 @@ public class AlertsWorker extends Worker {
             for (int ri = 0; ri < rules.length(); ri++) {
                 JSONObject rule = rules.getJSONObject(ri);
                 String k = rule.getString("key");
-                double sum = 0;
-                int n = 0;
+                // Dust (PM) reacts to the latest readings, so a spike alerts on the next run (~15 min, Sergei
+                // 22.12); CO₂ rises slowly and keeps the 30-min average, which does not ring on a single breath.
+                boolean dust = k.startsWith("pm");
+                java.util.List<long[]> pts = new java.util.ArrayList<>();
+                java.util.List<Double> vals = new java.util.ArrayList<>();
                 for (int r = 0; r < rows.length(); r++) {
                     JSONObject row = rows.getJSONObject(r);
                     if (row.optLong("timestamp") < last - 1800) continue;
@@ -111,18 +115,22 @@ public class AlertsWorker extends Worker {
                     if (data == null || !data.has(k)) continue;
                     Object v = data.opt(k);
                     if (v instanceof Number) {
-                        sum += ((Number) v).doubleValue();
-                        n++;
+                        pts.add(new long[]{row.optLong("timestamp"), vals.size()});
+                        vals.add(((Number) v).doubleValue());
                     }
                 }
-                if (n == 0) continue;
-                double avg = sum / n;
+                if (vals.isEmpty()) continue;
+                pts.sort((a, b) -> Long.compare(b[0], a[0]));
+                int take = dust ? Math.min(LATEST_DUST, pts.size()) : pts.size();
+                double sum = 0;
+                for (int j = 0; j < take; j++) sum += vals.get((int) pts.get(j)[1]);
+                double avg = sum / take;
                 double good = rule.getDouble("good");
                 double poor = rule.getDouble("poor");
                 String level = avg > poor ? "poor" : avg <= good ? "good" : "fair";
                 String was = st.optString(k, "good");
-                String text = String.format(Locale.US, "%s %." + rule.optInt("dec", 1) + "f %s (30-min average)",
-                    rule.optString("label", k), avg, rule.optString("unit", ""));
+                String text = String.format(Locale.US, "%s %." + rule.optInt("dec", 1) + "f %s (%s)",
+                    rule.optString("label", k), avg, rule.optString("unit", ""), dust ? "latest readings" : "30-min average");
                 if (level.equals("poor") && !was.equals("poor")) {
                     notify(ctx, id + ":" + k, rule.optString("poorLabel", "Poor air") + " · " + name, text);
                     sent++;

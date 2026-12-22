@@ -158,8 +158,16 @@ enum AlertsChecker {
             var reported = false
             for rule in rules {
                 guard let k = rule["key"] as? String else { continue }
-                let vals = rows.filter { (number($0["timestamp"]) ?? 0) >= last - 1800 }
-                    .compactMap { number(($0["data"] as? [String: Any])?[k]) }
+                // Dust (PM) from the latest readings, so a spike alerts on the next run (Sergei 22.12);
+                // CO₂ rises slowly and keeps the 30-min average.
+                let dust = k.hasPrefix("pm")
+                let recent = rows.filter { (number($0["timestamp"]) ?? 0) >= last - 1800 }
+                    .compactMap { row -> (Double, Double)? in
+                        guard let t = number(row["timestamp"]), let v = number((row["data"] as? [String: Any])?[k]) else { return nil }
+                        return (t, v)
+                    }
+                    .sorted { $0.0 > $1.0 }
+                let vals = (dust ? Array(recent.prefix(3)) : recent).map { $0.1 }
                 if vals.isEmpty { continue }
                 let avg = vals.reduce(0, +) / Double(vals.count)
                 let good = number(rule["good"]) ?? 0
@@ -167,8 +175,9 @@ enum AlertsChecker {
                 let level = avg > poor ? "poor" : avg <= good ? "good" : "fair"
                 let was = st[k] as? String ?? "good"
                 let dec = Int(number(rule["dec"]) ?? 1)
-                let text = String(format: "%@ %.\(dec)f %@ (30-min average)",
-                                  (rule["label"] as? String) ?? k, avg, (rule["unit"] as? String) ?? "")
+                let text = String(format: "%@ %.\(dec)f %@ (%@)",
+                                  (rule["label"] as? String) ?? k, avg, (rule["unit"] as? String) ?? "",
+                                  dust ? "latest readings" : "30-min average")
                 if level == "poor" && was != "poor" {
                     await post(id + ":" + k, ((rule["poorLabel"] as? String) ?? "Poor air") + " · " + name, text)
                     sent += 1
