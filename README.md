@@ -11,7 +11,7 @@ Made by [Pinout Limited](https://github.com/PinoutLimited), Cyprus.
 - **Android:** [Google Play](https://play.google.com/store/apps/details?id=social.sensors.app) (Android 7.0+).
   Without Google Play: the signed APK from [Releases](../../releases/latest); updates from Play and from
   Releases are signed with the same key, and the APK build shows a card when a newer release is out.
-- **iPhone:** public beta on [TestFlight](https://testflight.apple.com/join/eNeF2BpD) (iOS 15.5+).
+- **iPhone:** [App Store](https://apps.apple.com/app/sensors-social/id6842917083) (iOS 15.5+).
 
 Styled by the Brand Family System (Master Prompt V9): sensors.social #007BFF / #004EC4 / #F4F4F2,
 Orbitron for measured values, Roboto Flex for everything else — fonts are the brandbook masters
